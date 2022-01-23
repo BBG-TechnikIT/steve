@@ -56,7 +56,7 @@ import static jooq.steve.db.tables.TransactionStart.TRANSACTION_START;
 import static org.jooq.JoinType.LEFT_OUTER_JOIN;
 
 /**
- * @author Sevket Goekay <goekay@dbis.rwth-aachen.de>
+ * @author Sevket Goekay <sevketgokay@gmail.com>
  * @since 14.08.2014
  */
 @Repository

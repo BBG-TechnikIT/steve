@@ -23,7 +23,7 @@ import de.rwth.idsg.steve.repository.dto.SmsSettings;
 import de.rwth.idsg.steve.web.dto.SettingsForm;
 
 /**
- * @author Sevket Goekay <goekay@dbis.rwth-aachen.de>
+ * @author Sevket Goekay <sevketgokay@gmail.com>
  * @since 06.11.2015
  */
 public interface SettingsRepository {
