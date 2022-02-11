@@ -242,7 +242,8 @@ public class ChargePointRepositoryImpl implements ChargePointRepository {
                         CONNECTOR.CONNECTOR_DESCRIPTION,
                         t2.field(t2Ts),
                         t2.field(t2Status),
-                        t2.field(t2Error))
+                        t2.field(t2Error),
+                        CHARGE_BOX.OCPP_PROTOCOL)
                   .from(t2)
                   .join(CONNECTOR)
                         .on(CONNECTOR.CONNECTOR_PK.eq(t2.field(t2Pk)))
@@ -260,7 +261,8 @@ public class ChargePointRepositoryImpl implements ChargePointRepository {
                                             .statusTimestamp(r.value5())
                                             .status(r.value6())
                                             .errorCode(r.value7())
-                                            .build()
+                                            .ocppProtocol(r.value8() == null ? null : OcppProtocol.fromCompositeValue(r.value8()))
+                                           .build()
                   );
     }
 
