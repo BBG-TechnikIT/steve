@@ -29,8 +29,13 @@ import de.rwth.idsg.steve.repository.dto.InsertTransactionParams;
 import de.rwth.idsg.steve.repository.dto.MailSettings;
 import de.rwth.idsg.steve.repository.dto.SmsSettings;
 import de.rwth.idsg.steve.repository.dto.UpdateTransactionParams;
+import de.rwth.idsg.steve.service.notification.OccpStationBooted;
+import de.rwth.idsg.steve.service.notification.OcppStationStatusFailure;
+import de.rwth.idsg.steve.service.notification.OcppStationWebSocketConnected;
+import de.rwth.idsg.steve.service.notification.OcppStationWebSocketDisconnected;
+import de.rwth.idsg.steve.service.notification.OcppTransactionEnded;
+import de.rwth.idsg.steve.service.notification.OcppTransactionStarted;
 import lombok.extern.slf4j.Slf4j;
-import ocpp.cs._2015._10.RegistrationStatus;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -59,49 +64,49 @@ public class NotificationService {
     @Autowired private UserRepository userRepository;
     @Autowired private TransactionRepository transactionRepository;
 
-    public void ocppStationBooted(String chargeBoxId, Optional<RegistrationStatus> status) {
+    public void ocppStationBooted(OccpStationBooted notification) {
         if (isDisabled(OcppStationBooted)) {
             return;
         }
 
-        String subject = format("Received boot notification from '%s'", chargeBoxId);
+        String subject = format("Received boot notification from '%s'", notification.getChargeBoxId());
         String body;
-        if (status.isPresent()) {
-            body = format("Charging station '%s' is in database and has registration status '%s'.", chargeBoxId, status.get().value());
+        if (notification.getStatus().isPresent()) {
+            body = format("Charging station '%s' is in database and has registration status '%s'.", notification.getChargeBoxId(), notification.getStatus().get().value());
         } else {
-            body = format("Charging station '%s' is NOT in database", chargeBoxId);
+            body = format("Charging station '%s' is NOT in database", notification.getChargeBoxId());
         }
 
         mailService.sendAsync(subject, addTimestamp(body));
     }
 
-    public void ocppStationWebSocketConnected(String chargeBoxId) {
+    public void ocppStationWebSocketConnected(OcppStationWebSocketConnected notification) {
         if (isDisabled(OcppStationWebSocketConnected)) {
             return;
         }
 
-        String subject = format("Connected to JSON charging station '%s'", chargeBoxId);
+        String subject = format("Connected to JSON charging station '%s'", notification.getChargeBoxId());
 
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
-    public void ocppStationWebSocketDisconnected(String chargeBoxId) {
+    public void ocppStationWebSocketDisconnected(OcppStationWebSocketDisconnected notification) {
         if (isDisabled(OcppStationWebSocketDisconnected)) {
             return;
         }
 
-        String subject = format("Disconnected from JSON charging station '%s'", chargeBoxId);
+        String subject = format("Disconnected from JSON charging station '%s'", notification.getChargeBoxId());
 
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
-    public void ocppStationStatusFailure(String chargeBoxId, int connectorId, String errorCode) {
+    public void ocppStationStatusFailure(OcppStationStatusFailure notification) {
         if (isDisabled(OcppStationStatusFailure)) {
             return;
         }
 
-        String subject = format("Connector '%s' of charging station '%s' is FAULTED", connectorId, chargeBoxId);
-        String body = format("Status Error Code: '%s'", errorCode);
+        String subject = format("Connector '%s' of charging station '%s' is FAULTED", notification.getConnectorId(), notification.getChargeBoxId());
+        String body = format("Status Error Code: '%s'", notification.getErrorCode());
 
         mailService.sendAsync(subject, addTimestamp(body));
     }
@@ -142,14 +147,14 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(createContent(params)));
     }
 
-    public void ocppTransactionEnded(UpdateTransactionParams params) {
+    public void ocppTransactionEnded(UpdateTransactionParams notification) {
        if (isDisabled(OcppTransactionEnded)) {
             return;
         }
 
-        String subject = format("Transaction '%s' has ended on charging station '%s'", params.getTransactionId(), params.getChargeBoxId());
+        String subject = format("Transaction '%s' has ended on charging station '%s'", notification.getTransactionId(), notification.getChargeBoxId());
 
-        mailService.sendAsync(subject, addTimestamp(createContent(params)));
+        mailService.sendAsync(subject, addTimestamp(createContent(notification)));
     }
 
     public void ocppStationStatusSuspendedEV (String chargeBoxId, int connectorId, String errorCode){
