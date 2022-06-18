@@ -38,6 +38,7 @@ import de.rwth.idsg.steve.service.notification.OcppTransactionStarted;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -64,6 +65,7 @@ public class NotificationService {
     @Autowired private UserRepository userRepository;
     @Autowired private TransactionRepository transactionRepository;
 
+    @EventListener
     public void ocppStationBooted(OccpStationBooted notification) {
         if (isDisabled(OcppStationBooted)) {
             return;
@@ -80,6 +82,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(body));
     }
 
+    @EventListener
     public void ocppStationWebSocketConnected(OcppStationWebSocketConnected notification) {
         if (isDisabled(OcppStationWebSocketConnected)) {
             return;
@@ -90,6 +93,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
+    @EventListener
     public void ocppStationWebSocketDisconnected(OcppStationWebSocketDisconnected notification) {
         if (isDisabled(OcppStationWebSocketDisconnected)) {
             return;
@@ -100,6 +104,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
+    @EventListener
     public void ocppStationStatusFailure(OcppStationStatusFailure notification) {
         if (isDisabled(OcppStationStatusFailure)) {
             return;
@@ -140,6 +145,8 @@ public class NotificationService {
         }
 
         
+    @EventListener
+    public void ocppTransactionStarted(OcppTransactionStarted notification) {
         if (isDisabled(OcppTransactionStarted)) {
             return;
         }
@@ -147,6 +154,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(createContent(params)));
     }
 
+    @EventListener
     public void ocppTransactionEnded(UpdateTransactionParams notification) {
        if (isDisabled(OcppTransactionEnded)) {
             return;
