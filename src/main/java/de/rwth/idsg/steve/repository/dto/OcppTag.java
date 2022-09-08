@@ -35,8 +35,8 @@ public final class OcppTag {
     @ToString
     public static final class Overview {
         private final Integer ocppTagPk, parentOcppTagPk;
-        private final String idTag, parentIdTag, expiryDate, customerName;
+        private final String idTag, parentIdTag, expiryDateFormatted, customerNameFormatted;
         private final boolean inTransaction, blocked;
-        private final DateTime expiryDateDT;
+        private final DateTime expiryDate;
     }
 }
