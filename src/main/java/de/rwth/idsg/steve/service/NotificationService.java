@@ -1,6 +1,6 @@
 /*
- * SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
- * Copyright (C) 2013-2019 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
+ * SteVe - SteckdosenVerwaltung - https://github.com/RWTH-i5-IDSG/steve
+ * Copyright (C) 2013-2022 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
  * All Rights Reserved.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -38,7 +38,6 @@ import de.rwth.idsg.steve.service.notification.OcppTransactionStarted;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -65,7 +64,6 @@ public class NotificationService {
     @Autowired private UserRepository userRepository;
     @Autowired private TransactionRepository transactionRepository;
 
-    @EventListener
     public void ocppStationBooted(OccpStationBooted notification) {
         if (isDisabled(OcppStationBooted)) {
             return;
@@ -82,7 +80,6 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(body));
     }
 
-    @EventListener
     public void ocppStationWebSocketConnected(OcppStationWebSocketConnected notification) {
         if (isDisabled(OcppStationWebSocketConnected)) {
             return;
@@ -93,7 +90,6 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
-    @EventListener
     public void ocppStationWebSocketDisconnected(OcppStationWebSocketDisconnected notification) {
         if (isDisabled(OcppStationWebSocketDisconnected)) {
             return;
@@ -104,7 +100,6 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
-    @EventListener
     public void ocppStationStatusFailure(OcppStationStatusFailure notification) {
         if (isDisabled(OcppStationStatusFailure)) {
             return;
@@ -116,21 +111,21 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(body));
     }
 
-    public void ocppTransactionStarted(int transactionId, InsertTransactionParams params) {
+    public void ocppTransactionStarted(OcppTransactionStarted notification) {
 
-        String subject = format("Ladevorgang '%s' wurde an Ladesaeule '%s' am Ladepunkt '%s' gestartet", transactionId, params.getChargeBoxId(), params.getConnectorId());
+        String subject = format("Ladevorgang '%s' wurde an Ladesaeule '%s' am Ladepunkt '%s' gestartet", notification.getTransactionId(), notification.getParams().getChargeBoxId(), notification.getParams().getConnectorId());
 
         try{
 
             //User zu idTag holen
             
-            List<User.Overview> userlist = userRepository.getUserToIdTag(params.getIdTag());
+            List<User.Overview> userlist = userRepository.getUserToIdTag(notification.getParams().getIdTag());
             User.Overview user = userlist.get(0);
 
             //Mail senden, falls Mail bei Benutzer hinterlegt ist
             if(!Strings.isNullOrEmpty(user.getEmail())){
                 String mailaddress = user.getEmail();
-                mailService.sendAsync(subject, addTimestamp(createContent(params)), mailaddress);
+                mailService.sendAsync(subject, addTimestamp(createContent(notification.getParams())), mailaddress);
             }
 
             //SMS senden, falls Telefonnummer bei Benutzer hinterlegt ist
@@ -145,24 +140,21 @@ public class NotificationService {
         }
 
         
-    @EventListener
-    public void ocppTransactionStarted(OcppTransactionStarted notification) {
         if (isDisabled(OcppTransactionStarted)) {
             return;
         }
         
-        mailService.sendAsync(subject, addTimestamp(createContent(params)));
+        mailService.sendAsync(subject, addTimestamp(createContent(notification.getParams())));
     }
 
-    @EventListener
-    public void ocppTransactionEnded(UpdateTransactionParams notification) {
+    public void ocppTransactionEnded(OcppTransactionEnded notification) {
        if (isDisabled(OcppTransactionEnded)) {
             return;
         }
 
-        String subject = format("Transaction '%s' has ended on charging station '%s'", notification.getTransactionId(), notification.getChargeBoxId());
+        String subject = format("Transaction '%s' has ended on charging station '%s'", notification.getParams().getTransactionId(), notification.getParams().getChargeBoxId());
 
-        mailService.sendAsync(subject, addTimestamp(createContent(notification)));
+        mailService.sendAsync(subject, addTimestamp(createContent(notification.getParams())));
     }
 
     public void ocppStationStatusSuspendedEV (String chargeBoxId, int connectorId, String errorCode){

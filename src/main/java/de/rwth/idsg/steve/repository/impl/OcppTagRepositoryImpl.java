@@ -30,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.jooq.DSLContext;
 import org.jooq.JoinType;
+import org.jooq.Record10;
 import org.jooq.Record9;
 import org.jooq.RecordMapper;
 import org.jooq.Result;

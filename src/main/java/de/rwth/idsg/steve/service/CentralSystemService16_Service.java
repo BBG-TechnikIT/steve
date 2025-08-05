@@ -148,10 +148,17 @@ public class CentralSystemService16_Service {
         }
 
         //Benachrichtigung bei Ladevorgang-Ende
+        if (parameters.getStatus() == ChargePointStatus.SUSPENDED_EV) {
+            applicationEventPublisher.publishEvent(new OcppStationStatusFailure(
+                    chargeBoxIdentity, parameters.getConnectorId(), parameters.getStatus().value()));
+        }
+
+        /*
         if (parameters.getStatus().value() == "SuspendedEV"){
             notificationService.ocppStationStatusSuspendedEV(
                     chargeBoxIdentity, parameters.getConnectorId(), parameters.getStatus().value());
         }
+                     */
 
 
 

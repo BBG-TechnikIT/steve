@@ -1,4 +1,6 @@
 /target
+/_target
+/funktionierende_builds
 /.idea
 *.iml
 .DS_Store
