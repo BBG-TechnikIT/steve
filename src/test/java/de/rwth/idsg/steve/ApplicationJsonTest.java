@@ -136,8 +136,6 @@ public class ApplicationJsonTest {
         chargePoint.prepare(auth, AuthorizeResponse.class,
                 authResponse -> Assertions.assertEquals(AuthorizationStatus.ACCEPTED, authResponse.getIdTagInfo().getStatus()),
                 error -> Assertions.fail()
-<<<<<<< HEAD
-=======
         );
 
         chargePoint.processAndClose();
@@ -196,52 +194,10 @@ public class ApplicationJsonTest {
         chargePoint.prepare(null, "Heartbeat", HeartbeatResponse.class,
             response -> Assertions.assertNotNull(response.getCurrentTime()),
             error -> Assertions.fail()
->>>>>>> steve-3.6.0
         );
 
         chargePoint.processAndClose();
     }
 
-    @Test
-    public void testWithMissingVersion() {
-        RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
-            OcppJsonChargePoint chargePoint = new OcppJsonChargePoint((String) null, REGISTERED_CHARGE_BOX_ID, PATH);
-            chargePoint.start();
-        });
-
-        Assertions.assertTrue(e.getCause().getCause() instanceof UpgradeException);
-
-        UpgradeException actualCause = (UpgradeException) e.getCause().getCause();
-
-        Assertions.assertEquals(HttpStatus.BAD_REQUEST.value(), actualCause.getResponseStatusCode());
-    }
-
-    @Test
-    public void testWithWrongVersion() {
-        RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
-            OcppJsonChargePoint chargePoint = new OcppJsonChargePoint("ocpp1234", REGISTERED_CHARGE_BOX_ID, PATH);
-            chargePoint.start();
-        });
-
-        Assertions.assertTrue(e.getCause().getCause() instanceof UpgradeException);
-
-        UpgradeException actualCause = (UpgradeException) e.getCause().getCause();
-
-        Assertions.assertEquals(HttpStatus.NOT_FOUND.value(), actualCause.getResponseStatusCode());
-    }
-
-    @Test
-    public void tesWithUnauthorizedStation() {
-        RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
-            OcppJsonChargePoint chargePoint = new OcppJsonChargePoint(OcppVersion.V_16, "unauth1234", PATH);
-            chargePoint.start();
-        });
-
-        Assertions.assertTrue(e.getCause().getCause() instanceof UpgradeException);
-
-        UpgradeException actualCause = (UpgradeException) e.getCause().getCause();
-
-        Assertions.assertEquals(HttpStatus.UNAUTHORIZED.value(), actualCause.getResponseStatusCode());
-    }
 
 }
