@@ -27,6 +27,7 @@ import de.rwth.idsg.steve.repository.dto.UpdateChargeboxParams;
 import de.rwth.idsg.steve.repository.dto.UpdateTransactionParams;
 import de.rwth.idsg.steve.service.notification.OccpStationBooted;
 import de.rwth.idsg.steve.service.notification.OcppStationStatusFailure;
+import de.rwth.idsg.steve.service.notification.OcppTransactionSuspended;
 import de.rwth.idsg.steve.service.notification.OcppTransactionEnded;
 import de.rwth.idsg.steve.service.notification.OcppTransactionStarted;
 import jooq.steve.db.enums.TransactionStopEventActor;
@@ -149,8 +150,18 @@ public class CentralSystemService16_Service {
 
         //Benachrichtigung bei Ladevorgang-Ende
         if (parameters.getStatus() == ChargePointStatus.SUSPENDED_EV) {
-            applicationEventPublisher.publishEvent(new OcppStationStatusFailure(
-                    chargeBoxIdentity, parameters.getConnectorId(), parameters.getStatus().value()));
+            UpdateTransactionParams updateParams =
+                    UpdateTransactionParams.builder()
+                                           .chargeBoxId(chargeBoxIdentity)
+                                           .transactionId(0)
+                                           .stopTimestamp(timestamp)
+                                           .stopReason("SuspendedEV")
+                                           .eventTimestamp(DateTime.now())
+                                           .eventActor(TransactionStopEventActor.station)
+                                           .build();
+            int connectorId = parameters.getConnectorId();
+
+            applicationEventPublisher.publishEvent(new OcppTransactionSuspended(connectorId, updateParams));
         }
 
         /*

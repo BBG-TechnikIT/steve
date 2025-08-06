@@ -35,9 +35,11 @@ import de.rwth.idsg.steve.service.notification.OcppStationWebSocketConnected;
 import de.rwth.idsg.steve.service.notification.OcppStationWebSocketDisconnected;
 import de.rwth.idsg.steve.service.notification.OcppTransactionEnded;
 import de.rwth.idsg.steve.service.notification.OcppTransactionStarted;
+import de.rwth.idsg.steve.service.notification.OcppTransactionSuspended;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -49,6 +51,7 @@ import static de.rwth.idsg.steve.NotificationFeature.OcppStationWebSocketConnect
 import static de.rwth.idsg.steve.NotificationFeature.OcppStationWebSocketDisconnected;
 import static de.rwth.idsg.steve.NotificationFeature.OcppTransactionStarted;
 import static de.rwth.idsg.steve.NotificationFeature.OcppTransactionEnded;
+import static de.rwth.idsg.steve.NotificationFeature.OcppTransactionSuspended;
 import static java.lang.String.format;
 
 /**
@@ -64,6 +67,7 @@ public class NotificationService {
     @Autowired private UserRepository userRepository;
     @Autowired private TransactionRepository transactionRepository;
 
+    @EventListener
     public void ocppStationBooted(OccpStationBooted notification) {
         if (isDisabled(OcppStationBooted)) {
             return;
@@ -80,6 +84,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(body));
     }
 
+    @EventListener
     public void ocppStationWebSocketConnected(OcppStationWebSocketConnected notification) {
         if (isDisabled(OcppStationWebSocketConnected)) {
             return;
@@ -90,6 +95,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
+    @EventListener
     public void ocppStationWebSocketDisconnected(OcppStationWebSocketDisconnected notification) {
         if (isDisabled(OcppStationWebSocketDisconnected)) {
             return;
@@ -100,6 +106,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(""));
     }
 
+    @EventListener
     public void ocppStationStatusFailure(OcppStationStatusFailure notification) {
         if (isDisabled(OcppStationStatusFailure)) {
             return;
@@ -111,6 +118,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(body));
     }
 
+    @EventListener
     public void ocppTransactionStarted(OcppTransactionStarted notification) {
 
         String subject = format("Ladevorgang '%s' wurde an Ladesaeule '%s' am Ladepunkt '%s' gestartet", notification.getTransactionId(), notification.getParams().getChargeBoxId(), notification.getParams().getConnectorId());
@@ -147,6 +155,7 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(createContent(notification.getParams())));
     }
 
+    @EventListener
     public void ocppTransactionEnded(OcppTransactionEnded notification) {
        if (isDisabled(OcppTransactionEnded)) {
             return;
@@ -157,9 +166,10 @@ public class NotificationService {
         mailService.sendAsync(subject, addTimestamp(createContent(notification.getParams())));
     }
 
-    public void ocppStationStatusSuspendedEV (String chargeBoxId, int connectorId, String errorCode){
+    @EventListener
+    public void ocppStationStatusSuspendedEV (OcppTransactionSuspended notification){
         //Abfrage der Transaktion (TOP 1), bei der chargeBoxId, connectorId übereinstimmen UND stop_timestamp = NULL ist.
-        List<Transaction> matchingTransactionList = transactionRepository.getDetailsSpecific(chargeBoxId, connectorId);
+        List<Transaction> matchingTransactionList = transactionRepository.getDetailsSpecific(notification.getParams().getChargeBoxId(), notification.getConnectorId());
         
         if(!matchingTransactionList.isEmpty()){ //Wenn eine Transaktion gefunden wurde
             Transaction matchingTransaction = matchingTransactionList.get(0);
