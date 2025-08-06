@@ -29,6 +29,7 @@ import java.util.Objects;
 
 /**
  * @author Sevket Goekay <sevketgokay@gmail.com>
+ * @author Sevket Goekay <sevketgokay@gmail.com>
  * @since 31.08.2015
  */
 @Getter
