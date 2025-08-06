@@ -1,6 +1,6 @@
 /*
  * SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
- * Copyright (C) 2013-2019 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
+ * Copyright (C) 2013-2023 SteVe Community Team
  * All Rights Reserved.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -102,7 +102,7 @@ public class Ocpp15Controller extends Ocpp12Controller {
     }
 
     private void setAllUserIdTagList(Model model) {
-        model.addAttribute("idTagList", ocppTagRepository.getIdTags());
+        model.addAttribute("idTagList", ocppTagService.getIdTags());
     }
 
     // -------------------------------------------------------------------------

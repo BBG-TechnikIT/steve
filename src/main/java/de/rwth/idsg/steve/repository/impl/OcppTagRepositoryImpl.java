@@ -1,6 +1,6 @@
 /*
  * SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
- * Copyright (C) 2013-2019 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
+ * Copyright (C) 2013-2023 SteVe Community Team
  * All Rights Reserved.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -30,8 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.jooq.DSLContext;
 import org.jooq.JoinType;
-import org.jooq.Record10;
-import org.jooq.Record9;
+import org.jooq.Record12;
 import org.jooq.RecordMapper;
 import org.jooq.Result;
 import org.jooq.SelectQuery;
@@ -82,11 +81,19 @@ public class OcppTagRepositoryImpl implements OcppTagRepository {
                 OCPP_TAG_ACTIVITY.IN_TRANSACTION,
                 OCPP_TAG_ACTIVITY.BLOCKED,
                 USER.FIRST_NAME,
-                USER.LAST_NAME
+                USER.LAST_NAME,
+                OCPP_TAG_ACTIVITY.MAX_ACTIVE_TRANSACTION_COUNT,
+                OCPP_TAG_ACTIVITY.ACTIVE_TRANSACTION_COUNT,
+                OCPP_TAG_ACTIVITY.NOTE
         );
 
         selectQuery.addJoin(parentTable, JoinType.LEFT_OUTER_JOIN, parentTable.ID_TAG.eq(OCPP_TAG_ACTIVITY.PARENT_ID_TAG));
+
         selectQuery.addJoin(USER, JoinType.LEFT_OUTER_JOIN, USER.OCPP_TAG_PK.eq(OCPP_TAG_ACTIVITY.OCPP_TAG_PK));
+
+        if (form.isOcppTagPkSet()) {
+            selectQuery.addConditions(OCPP_TAG_ACTIVITY.OCPP_TAG_PK.eq(form.getOcppTagPk()));
+        }
 
         if (form.isIdTagSet()) {
             selectQuery.addConditions(OCPP_TAG_ACTIVITY.ID_TAG.eq(form.getIdTag()));
@@ -206,7 +213,7 @@ public class OcppTagRepositoryImpl implements OcppTagRepository {
 
         } catch (DataAccessException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                throw new SteveException("A user with idTag '%s' already exists.", u.getIdTag());
+                throw new SteveException.AlreadyExists("A user with idTag '%s' already exists.", u.getIdTag());
             } else {
                 throw new SteveException("Execution of addOcppTag for idTag '%s' FAILED.", u.getIdTag(), e);
             }
@@ -248,9 +255,9 @@ public class OcppTagRepositoryImpl implements OcppTagRepository {
     }
 
     private static class UserMapper
-            implements RecordMapper<Record9<Integer, Integer, String, String, DateTime, Boolean, Boolean, String, String>, Overview> {
+            implements RecordMapper<Record12<Integer, Integer, String, String, DateTime, Boolean, Boolean, String, String, Integer, Long, String>, Overview> {
         @Override
-        public Overview map(Record9<Integer, Integer, String, String, DateTime, Boolean, Boolean, String, String> r) {
+        public Overview map(Record12<Integer, Integer, String, String, DateTime, Boolean, Boolean, String, String, Integer, Long, String> r) {
             return Overview.builder()
                           .ocppTagPk(r.value1())
                           .parentOcppTagPk(r.value2())
@@ -261,6 +268,9 @@ public class OcppTagRepositoryImpl implements OcppTagRepository {
                           .inTransaction(r.value6())
                           .blocked(r.value7())
                           .customerName(r.value8() + " " + r.value9())
+                          .maxActiveTransactionCount(r.value10())
+                          .activeTransactionCount(r.value11())
+                          .note(r.value12())
                           .build();
         }
     }

@@ -1,7 +1,7 @@
 <%--
 
     SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
-    Copyright (C) 2013-2019 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
+    Copyright (C) 2013-2023 SteVe Community Team
     All Rights Reserved.
 
     This program is free software: you can redistribute it and/or modify
@@ -133,7 +133,7 @@ Transactions
                 <td>
                     <c:if test="${empty ta.stopValue}">
                         <form:form action="${ctxPath}/manager/transactions/stop/${ta.id}">
-                            <input type="submit" class="redSubmit" title="Manually stop this active transaction" value="Stop">
+                            <input type="submit" class="redSubmit" title="Set manually this transaction form active to stopped. The actual transaction is not affected by this!" value="Stop">
                         </form:form>
                     </c:if>
                 </td>

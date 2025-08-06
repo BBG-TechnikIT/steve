@@ -1,6 +1,6 @@
 /*
  * SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
- * Copyright (C) 2013-2019 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
+ * Copyright (C) 2013-2023 SteVe Community Team
  * All Rights Reserved.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -27,6 +27,7 @@ import ocpp.cs._2015._10.AuthorizeRequest;
 import ocpp.cs._2015._10.AuthorizeResponse;
 import ocpp.cs._2015._10.BootNotificationRequest;
 import ocpp.cs._2015._10.BootNotificationResponse;
+import ocpp.cs._2015._10.HeartbeatResponse;
 import ocpp.cs._2015._10.RegistrationStatus;
 import org.eclipse.jetty.websocket.api.exceptions.UpgradeException;
 import org.junit.jupiter.api.AfterAll;
@@ -135,6 +136,67 @@ public class ApplicationJsonTest {
         chargePoint.prepare(auth, AuthorizeResponse.class,
                 authResponse -> Assertions.assertEquals(AuthorizationStatus.ACCEPTED, authResponse.getIdTagInfo().getStatus()),
                 error -> Assertions.fail()
+<<<<<<< HEAD
+=======
+        );
+
+        chargePoint.processAndClose();
+    }
+
+    @Test
+    public void testWithMissingVersion() {
+        RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
+            OcppJsonChargePoint chargePoint = new OcppJsonChargePoint((String) null, REGISTERED_CHARGE_BOX_ID, PATH);
+            chargePoint.start();
+        });
+
+        Assertions.assertTrue(e.getCause().getCause() instanceof UpgradeException);
+
+        UpgradeException actualCause = (UpgradeException) e.getCause().getCause();
+
+        Assertions.assertEquals(HttpStatus.BAD_REQUEST.value(), actualCause.getResponseStatusCode());
+    }
+
+    @Test
+    public void testWithWrongVersion() {
+        RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
+            OcppJsonChargePoint chargePoint = new OcppJsonChargePoint("ocpp1234", REGISTERED_CHARGE_BOX_ID, PATH);
+            chargePoint.start();
+        });
+
+        Assertions.assertTrue(e.getCause().getCause() instanceof UpgradeException);
+
+        UpgradeException actualCause = (UpgradeException) e.getCause().getCause();
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND.value(), actualCause.getResponseStatusCode());
+    }
+
+    @Test
+    public void tesWithUnauthorizedStation() {
+        RuntimeException e = Assertions.assertThrows(RuntimeException.class, () -> {
+            OcppJsonChargePoint chargePoint = new OcppJsonChargePoint(OcppVersion.V_16, "unauth1234", PATH);
+            chargePoint.start();
+        });
+
+        Assertions.assertTrue(e.getCause().getCause() instanceof UpgradeException);
+
+        UpgradeException actualCause = (UpgradeException) e.getCause().getCause();
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND.value(), actualCause.getResponseStatusCode());
+    }
+
+    /**
+     * https://github.com/steve-community/steve/issues/1109
+     */
+    @Test
+    public void testWithNullPayload() {
+        OcppJsonChargePoint chargePoint = new OcppJsonChargePoint(OcppVersion.V_16, REGISTERED_CHARGE_BOX_ID, PATH);
+        chargePoint.start();
+
+        chargePoint.prepare(null, "Heartbeat", HeartbeatResponse.class,
+            response -> Assertions.assertNotNull(response.getCurrentTime()),
+            error -> Assertions.fail()
+>>>>>>> steve-3.6.0
         );
 
         chargePoint.processAndClose();

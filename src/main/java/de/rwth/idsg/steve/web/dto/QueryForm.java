@@ -1,6 +1,6 @@
 /*
  * SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
- * Copyright (C) 2013-2019 RWTH Aachen University - Information Systems - Intelligent Distributed Systems Group (IDSG).
+ * Copyright (C) 2013-2023 SteVe Community Team
  * All Rights Reserved.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -18,6 +18,7 @@
  */
 package de.rwth.idsg.steve.web.dto;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,25 +37,35 @@ import javax.validation.constraints.AssertTrue;
 @ToString
 public abstract class QueryForm {
 
+    @ApiModelProperty(value = "The identifier of the chargebox (i.e. charging station)")
     private String chargeBoxId;
+
+    @ApiModelProperty(value = "The OCPP tag")
     private String ocppIdTag;
 
+    @ApiModelProperty(value = "Show results that happened after this date/time. Format: ISO8601 without timezone. Example: `2022-10-10T09:00:00`")
     private LocalDateTime from;
+
+    @ApiModelProperty(value = "Show results that happened before this date/time. Format: ISO8601 without timezone. Example: `2022-10-10T12:00:00`")
     private LocalDateTime to;
 
+    @ApiModelProperty(hidden = true)
     @AssertTrue(message = "'To' must be after 'From'")
     public boolean isFromToValid() {
         return !isFromToSet() || to.isAfter(from);
     }
 
+    @ApiModelProperty(hidden = true)
     boolean isFromToSet() {
         return from != null && to != null;
     }
 
+    @ApiModelProperty(hidden = true)
     public boolean isChargeBoxIdSet() {
         return chargeBoxId != null;
     }
 
+    @ApiModelProperty(hidden = true)
     public boolean isOcppIdTagSet() {
         return ocppIdTag != null;
     }
